@@ -172,11 +172,24 @@ class MessageInput extends StatelessWidget {
                       decoration: InputDecoration(
                         hintText: 'Type a message...',
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(26),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(26),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.primary,
+                            width: 1.5,
+                          ),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
+                          horizontal: 20,
+                          vertical: 14,
                         ),
                       ),
                       minLines: 1,
@@ -198,8 +211,13 @@ class MessageInput extends StatelessWidget {
                   const SizedBox(width: 8),
                   IconButton(
                     onPressed: isLoading ? onStop : onSend,
-                    icon: Icon(isLoading ? Icons.stop : Icons.send),
+                    icon: Icon(
+                      isLoading
+                          ? Icons.stop_rounded
+                          : Icons.arrow_upward_rounded,
+                    ),
                     style: IconButton.styleFrom(
+                      minimumSize: const Size.square(48),
                       backgroundColor: isLoading
                           ? Theme.of(context).colorScheme.error
                           : Theme.of(context).colorScheme.primary,
