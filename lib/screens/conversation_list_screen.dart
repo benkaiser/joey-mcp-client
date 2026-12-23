@@ -205,6 +205,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
               }
 
               return ListView.builder(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
                 itemCount: conversations.length,
                 itemBuilder: (context, index) {
                   final conversation = conversations[index];
@@ -212,10 +213,17 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                     key: Key(conversation.id),
                     direction: DismissDirection.endToStart,
                     background: Container(
+                      margin: const EdgeInsets.only(bottom: 8),
                       alignment: Alignment.centerRight,
                       padding: const EdgeInsets.only(right: 20),
-                      color: Colors.red,
-                      child: const Icon(Icons.delete, color: Colors.white),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.errorContainer,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Icon(
+                        Icons.delete_outline_rounded,
+                        color: Theme.of(context).colorScheme.onErrorContainer,
+                      ),
                     ),
                     onDismissed: (direction) {
                       provider.deleteConversation(conversation.id);
@@ -255,7 +263,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
               );
             },
           ),
-          floatingActionButton: FloatingActionButton(
+          floatingActionButton: FloatingActionButton.extended(
             onPressed: () async {
               // Free tier: only one conversation is kept; confirm before it is
               // discarded (or offer upgrade).
@@ -362,7 +370,8 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                 }
               }
             },
-            child: const Icon(Icons.add),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('New chat'),
           ),
         ),
       ),
@@ -385,51 +394,62 @@ class _ConversationListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: BackgroundChatManager.instance.isActive(conversation.id)
-          ? const CircleAvatar(
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        leading: BackgroundChatManager.instance.isActive(conversation.id)
+            ? const CircleAvatar(
+                radius: 22,
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              )
+            : CircleAvatar(
+                radius: 22,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                child: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
               ),
-            )
-          : CircleAvatar(child: Icon(Icons.chat, size: 20)),
-      title: searchQuery != null && searchQuery!.isNotEmpty
-          ? _HighlightedText(
-              text: conversation.title,
-              query: searchQuery!,
-              style: Theme.of(context).textTheme.bodyLarge,
+        title: searchQuery != null && searchQuery!.isNotEmpty
+            ? _HighlightedText(
+                text: conversation.title,
+                query: searchQuery!,
+                style: Theme.of(context).textTheme.bodyLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              )
+            : Text(
+                conversation.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              conversation.model,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w500,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-            )
-          : Text(
-              conversation.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            conversation.model,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w500,
+            Text(
+              DateFormatter.formatConversationDate(conversation.updatedAt),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            DateFormatter.formatConversationDate(conversation.updatedAt),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
+          ],
+        ),
+        onTap: onTap,
+        onLongPress: onLongPress,
       ),
-      onTap: onTap,
-      onLongPress: onLongPress,
     );
   }
 }
